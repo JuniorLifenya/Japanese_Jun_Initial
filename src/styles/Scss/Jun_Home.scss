@@ -58,7 +58,6 @@ header {
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba($ink, 0.15);
-    justify-content: center;
   }
 
   .logo-link { display: flex; align-items: center; gap: 14px; color: inherit; }
@@ -66,7 +65,7 @@ header {
   .brand-text {
     h1 {
       font-family: 'Courier New', monospace;
-      color: $ink; font-size: 1.21rem;
+      color: $ink; font-size: 2.21rem;
       transition: color .2s ease-in, transform .2s ease-in;
     }
     .subtitle { font-size: 0.7rem; letter-spacing: 2px; color: $muted; }
@@ -83,7 +82,7 @@ header {
     li a {
       display: inline-block; position: relative;
       padding: 5px 0; color: $ink;
-      font-weight: 600; font-size: 0.95rem;
+      font-weight: 600; font-size: 1.15rem;
       transition: color .3s, transform .2s ease-in;
 
       &::after {
@@ -151,7 +150,7 @@ header {
   @include below('md') { padding: 90px 4vw 40px; }
 }
 
-.hero { text-align: center; animation: fallin_down 0.9s ease-in forwards; }
+.hero { text-align: center; animation: fallin_down 0.9s ease-in forwards;align-items: center; }
 
 .Hero-logo {
   display: flex; align-items: center; justify-content: space-between;
@@ -162,13 +161,23 @@ header {
   background: $washi;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 
-  @include below('md') { gap: 8px; padding: 12px 12px 0; }
+  @include below('md') { 
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; width: min(620px, 82vw);
+    margin: 0 auto 18px; padding: 16px 18px 0;
+    width: min(630px, 90vw);
+    border: 2.223px solid $ink; border-radius: 9%;
+    box-shadow: 5px 4px 5px $ink;
+    background: $washi;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
 }
 
 .hero-title {
   font-size: clamp(1.5rem, 5vw, 2.1rem);
   font-weight: 800; line-height: 1.1;
   white-space: nowrap; margin-bottom: 16px;
+    @include below('md') {  font-size: clamp(0.5rem, 4vw, 1.1rem);}
 }
 
 .hero-jp {
