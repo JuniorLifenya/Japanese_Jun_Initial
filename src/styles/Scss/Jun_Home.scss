@@ -65,7 +65,7 @@ header {
   .brand-text {
     h1 {
       font-family: 'Courier New', monospace;
-      color: $ink; font-size: 2.21rem;
+      color: $ink; font-size: 2.20rem;
       transition: color .2s ease-in, transform .2s ease-in;
     }
     .subtitle { font-size: 0.7rem; letter-spacing: 2px; color: $muted; }
@@ -82,7 +82,7 @@ header {
     li a {
       display: inline-block; position: relative;
       padding: 5px 0; color: $ink;
-      font-weight: 600; font-size: 1.15rem;
+      font-weight: 600; font-size: 0.92rem;
       transition: color .3s, transform .2s ease-in;
 
       &::after {
