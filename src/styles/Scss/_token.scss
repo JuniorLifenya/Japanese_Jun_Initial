@@ -1,0 +1,16 @@
+// Breakpoint tokens + mixins (same API as the portfolio: @include below('md'))
+$breakpoints: (
+  'sm': 576px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+);
+
+@mixin below($bp) {
+  // strictly less than the breakpoint; 0.02px avoids sub-pixel/zoom gaps
+  @media (max-width: map-get($breakpoints, $bp) - 0.02px) { @content; }
+}
+
+@mixin above($bp) {
+  @media (min-width: map-get($breakpoints, $bp)) { @content; }
+}
