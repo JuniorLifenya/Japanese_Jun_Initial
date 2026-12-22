@@ -41,7 +41,7 @@ const events = [
         <li><a href="#aktiviteter" data-no="Aktiviteter" data-ja="活動">Aktiviteter</a></li>
         <li><a href="#bli-med" data-no="Bli med" data-ja="参加する">Bli med</a></li>
         <li><a href="#stott" data-no="Støtt" data-ja="支援">Støtt</a></li>
-        <li><a href="#kontakt" data-no="Kontakt" data-ja="お問い合わせ">Kontakt</a></li>
+        <li><a href="#kontakt" data-no="Kontakt" data-ja="お問い合わせ">Kontakt</a></li>  <!-- Change later to include social media links instead of contact form -->
       </ul>
     </nav>
     <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Språk / 言語">日本語</button>
@@ -49,50 +49,69 @@ const events = [
 
   <main>
 
-    <!-- Station 0: Hero -->
-    <section class="station" id="hero">
-      <div class="hero">
-        <div class="Hero-logo">
-          <div class="seal" aria-hidden="true">J</div>
-          <h2 class="hero-title" data-no="JUN: Japan Ung Norge" data-ja="JUN">JUN</h2>
-          <div class="seal" aria-hidden="true">J</div>
-        </div>
-        <p class="hero-jp" lang="ja">日本とノルウェーの架け橋</p>
-        <p class="hero-lead"
-           data-no="En forening for japansk kultur og språk i Norge."
-           data-ja="ノルウェーにおける日本文化と日本語のための協会。">
-          En forening for japansk kultur og språk i Norge.
-        </p>
-        <a class="scroll-hint" href="#om">
-          <span data-no="Rull ned" data-ja="スクロール">Rull ned</span>
-          <i aria-hidden="true"></i>
-        </a>
-      </div>
-    </section>
+    <section class="intro-floor" id="hero">
 
-    <!-- Station 1: Om JUN -->
-    <section class="station" id="om">
-      <div class="card reveal">
-        <h2 data-no="Om JUN" data-ja="JUNについて">Om JUN</h2>
-        <ul class="bullets">
-          <li data-no="En møteplass for japanere og nordmenn i Norge."
-              data-ja="ノルウェーに暮らす日本人とノルウェー人のための集い。">
-            En møteplass for japanere og nordmenn i Norge.
-          </li>
-          <li data-no="Språkkafé, kulturarrangementer og fellesskap."
-              data-ja="語学カフェ、文化交流イベント、そして仲間づくり。">
-            Språkkafé, kulturarrangementer og fellesskap.
-          </li>
-          <li data-no="Åpen for alle — medlemmer, frivillige og støttespillere."
-              data-ja="会員・ボランティア・支援者、どなたでも歓迎します。">
-            Åpen for alle — medlemmer, frivillige og støttespillere.
-          </li>
-        </ul>
-        <small
-          data-no="JUN er en frivillig forening. Alt vi gjør drives av medlemmer og frivillige."
-          data-ja="JUNはボランティア団体です。活動はすべて会員とボランティアによって支えられています。">
-          JUN er en frivillig forening. Alt vi gjør drives av medlemmer og frivillige.
-        </small>
+    <div class="intro-grid">
+
+      <div class="intro-copy">
+        <span class="section-index">JUN / NO - JP</span>
+
+        <h1>JUN</h1>
+
+        <h2 data-no="Japan Ung Norge"
+            data-ja="日本・ノルウェー">
+          Japan Ung Norge
+        </h2>
+
+        <div class="accent-rule"></div>
+
+        <h3 data-no="Sammen om nye generasjoner."
+            data-ja="次の世代を、共に育む。">
+          Sammen om nye generasjoner.
+        </h3>
+
+        <p data-no="En møteplass for språk, kultur og fellesskap mellom Norge og Japan."
+          data-ja="ノルウェーと日本をつなぐ、言語・文化・交流の場。">
+          En møteplass for språk, kultur og fellesskap mellom Norge og Japan.
+        </p>
+
+        <div class="intro-actions">
+          <a href="#aktiviteter" class="cta">Se aktiviteter</a>
+          <a href="#bli-med" class="cta">Bli med →</a>
+        </div>
+      </div>
+
+      <div class="intro-visual">
+        <img src="public/Pictures/jun-community.jpg"
+            alt="JUN community gathering"/>
+        <div class="visual-caption">NORWAY / JAPAN</div>
+      </div>
+
+      </div>
+
+      <div class="about-row" id="om">
+
+        <div class="about-copy">
+          <span class="section-index">01 / ABOUT US</span>
+          <h2>Om oss <span>|</span> JUNについて</h2>
+
+          <p>
+            En selvstendig, ideell medlemsforening for barn,
+            unge og familier.
+          </p>
+
+          <ul class="about-points">
+            <li>Møteplass mellom norske og japanske miljøer.</li>
+            <li>Språk, kultur og aktiviteter.</li>
+            <li>Fellesskap for medlemmer og familier.</li>
+          </ul>
+        </div>
+
+        <div class="about-images">
+          <img src="public/Pictures/jun-about-2.jpg" alt="JUN activity"/>
+          <img src="public/Pictures/jun-about-1.jpg" alt="JUN community"/>
+        </div>
+
       </div>
     </section>
 
@@ -112,7 +131,18 @@ const events = [
               <h3 data-no={e.titleNo} data-ja={e.titleJa}>{e.titleNo}</h3>
               <p data-no={e.bodyNo} data-ja={e.bodyJa}>{e.bodyNo}</p>
             </article>
+          //   {
+          //   dateNo: "17. januar 2027",
+          //   dateJa: "2027年1月17日",
+          //   titleNo: "Språkkafé",
+          //   titleJa: "語学カフェ",
+          //   image: "/Pictures/jun-language.jpg",
+          //   bodyNo: "...",
+          //   bodyJa: "...",
+          // } Suppose to be here ????
+            
           ))}
+          
         </div>
         <small
           data-no="Følg oss på sosiale medier for oppdaterte tidspunkt og lokaler."
