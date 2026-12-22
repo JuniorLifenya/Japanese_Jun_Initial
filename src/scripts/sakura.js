@@ -1,267 +1,417 @@
-import * as THREE from "three";
+import * as THREE from 'three';
 
-/**
- * JUN atmospheric scroll scene.
- * - Camera descends as the visitor scrolls.
- * - GPU point sprites are five-lobed ume (plum) blossoms.
- * - Ume petals are round — sakura's V-cleft has been removed.
- * - Light sky matching the JUN page palette (#e9effa paper, blue→rose on scroll).
- * - Particle layer wraps around the camera, so descent feels continuous.
- */
-function initUmeScene() {
-  const canvas = document.getElementById("Jun_bg");
-  if (!(canvas instanceof HTMLCanvasElement)) {
-    console.warn("JUN scene: canvas#Jun_bg was not found; continuing without the 3D background.");
-    return;
-  }
+// §1 RENDERER, SCENE, CAMERA ─────────────────────────────
+const isMobile = matchMedia('(max-width:768px)').matches;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const canvas = document.getElementById('Jun_bg');
 
-  const isMobile = window.matchMedia("(max-width: 760px)").matches;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.2 : 1.65);
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !isMobile,
-      alpha: true,
-      powerPreference: isMobile ? "low-power" : "high-performance",
-    });
-  } catch (error) {
-    console.warn("JUN scene: WebGL could not be initialized; continuing without the 3D background.", error);
-    return;
-  }
-
-  renderer.setPixelRatio(dpr);
-  renderer.setClearColor(0x000000, 0);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 150);
-  camera.position.set(0, 0, 14);
-
-  const DEPTH = 54;
-  const SIZE = new THREE.Vector3(58, 38, 42);
-  const uniforms = {
-    uTime: { value: 0 },
-    uProgress: { value: 0 },
-  };
-
-  // Light sky matching the JUN page: cool blue → warm rose on scroll.
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(100, 28, 18),
-    new THREE.ShaderMaterial({
-      uniforms,
-      side: THREE.BackSide,
-      depthWrite: false,
-      depthTest: false,
-      vertexShader: `
-        varying vec3 vDirection;
-        void main() {
-          vDirection = normalize(position);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform float uProgress;
-        varying vec3 vDirection;
-        void main() {
-          float h = smoothstep(-0.72, 0.78, vDirection.y);
-          vec3 lowerA = vec3(0.91, 0.94, 1.00);
-          vec3 upperA = vec3(0.55, 0.72, 0.96);
-          vec3 lowerB = vec3(0.99, 0.90, 0.91);
-          vec3 upperB = vec3(0.86, 0.72, 0.92);
-          vec3 lower = mix(lowerA, lowerB, uProgress);
-          vec3 upper = mix(upperA, upperB, uProgress);
-          vec3 color = mix(lower, upper, h);
-          gl_FragColor = vec4(color, 1.0);
-        }
-      `,
-    })
-  );
-  sky.renderOrder = -100;
-  sky.frustumCulled = false;
-  scene.add(sky);
-
-  const count = isMobile ? 520 : 1320;
-  const positions = new Float32Array(count * 3);
-  const seeds = new Float32Array(count);
-
-  for (let i = 0; i < count; i += 1) {
-    positions[i * 3] = Math.random() * SIZE.x;
-    positions[i * 3 + 1] = Math.random() * SIZE.y;
-    positions[i * 3 + 2] = Math.random() * SIZE.z;
-    seeds[i] = Math.random();
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
-
-  const particleUniforms = {
-    uTime: uniforms.uTime,
-    uCamera: { value: new THREE.Vector3() },
-    uSize: { value: SIZE },
-    uPixelRatio: { value: dpr },
-  };
-
-  const blossomMaterial = new THREE.ShaderMaterial({
-    uniforms: particleUniforms,
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
-      uniform float uTime;
-      uniform float uPixelRatio;
-      uniform vec3 uCamera;
-      uniform vec3 uSize;
-      attribute float aSeed;
-      varying float vAlpha;
-      varying float vRotation;
-      varying float vSeed;
-
-      void main() {
-        vec3 p = position;
-        float fallSpeed = 0.38 + aSeed * 0.62;
-        p.y -= uTime * fallSpeed;
-        p.x += sin(uTime * 0.35 + aSeed * 39.0) * 1.05 + uTime * 0.08;
-        p.z += cos(uTime * 0.28 + aSeed * 27.0) * 0.75;
-
-        vec3 relative = mod(p - uCamera + 0.5 * uSize, uSize) - 0.5 * uSize;
-        vec3 worldPosition = uCamera + relative;
-        vec4 viewPosition = viewMatrix * vec4(worldPosition, 1.0);
-        gl_Position = projectionMatrix * viewPosition;
-
-        float depth = max(1.0, -viewPosition.z);
-        gl_PointSize = clamp(mix(9.0, 15.0, aSeed) * uPixelRatio * 17.0 / depth, 2.0, 32.0);
-
-        float depthFade = smoothstep(1.0, 5.0, depth) * (1.0 - smoothstep(48.0, 68.0, depth));
-        float edgeFade = 1.0 - smoothstep(0.36, 0.50, max(abs(relative.x) / uSize.x, abs(relative.z) / uSize.z));
-        vAlpha = depthFade * edgeFade * 0.85;
-        vRotation = aSeed * 6.2831853 + uTime * (0.08 + aSeed * 0.16);
-        vSeed = aSeed;
-      }
-    `,
-    fragmentShader: `
-      varying float vAlpha;
-      varying float vRotation;
-      varying float vSeed;
-
-      void main() {
-        vec2 point = (gl_PointCoord - 0.5) * 2.0;
-        float sine = sin(vRotation);
-        float cosine = cos(vRotation);
-        vec2 p = vec2(cosine * point.x - sine * point.y, sine * point.x + cosine * point.y);
-
-        float angle = atan(p.y, p.x);
-        float radius = length(p);
-        float fivePetals = cos(5.0 * angle);
-        // Ume: rounded petal tips — no sakura notch.
-        float outerEdge = 0.31 + 0.105 * fivePetals;
-        float blossomShape = 1.0 - smoothstep(outerEdge - 0.035, outerEdge + 0.012, radius);
-        if (blossomShape < 0.015) discard;
-
-        vec3 white = vec3(1.00, 0.96, 0.97);
-        vec3 pink  = vec3(1.00, 0.68, 0.80);
-        vec3 red   = vec3(0.87, 0.20, 0.31);
-        vec3 blue  = vec3(0.57, 0.76, 1.00);
-
-        vec3 color = white;
-        color = mix(color, pink, smoothstep(0.28, 0.40, vSeed));
-        color = mix(color, red,  smoothstep(0.58, 0.70, vSeed) * 0.95);
-        color = mix(color, blue, smoothstep(0.88, 0.96, vSeed) * 0.85);
-
-        float centre = 1.0 - smoothstep(0.04, 0.14, radius);
-        color = mix(color, vec3(1.00, 0.82, 0.42), centre * 0.88);
-
-        float softLight = 0.92 + 0.08 * smoothstep(-0.5, 0.45, p.y);
-        float alpha = blossomShape * vAlpha * softLight;
-        if (alpha < 0.02) discard;
-        gl_FragColor = vec4(color, alpha);
-      }
-    `,
-  });
-
-  const blossoms = new THREE.Points(geometry, blossomMaterial);
-  blossoms.frustumCulled = false;
-  blossoms.renderOrder = 2;
-  scene.add(blossoms);
-
-  let targetY = 0;
-  let cameraY = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let frameId = 0;
-  const clock = new THREE.Clock();
-
-  function updateScrollTarget() {
-    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollableHeight > 0
-      ? THREE.MathUtils.clamp(window.scrollY / scrollableHeight, 0, 1)
-      : 0;
-    targetY = -progress * DEPTH;
-    uniforms.uProgress.value = progress;
-  }
-
-  function onPointerMove(event) {
-    if (isMobile) return;
-    pointerX = (event.clientX / window.innerWidth - 0.5) * 2;
-    pointerY = (event.clientY / window.innerHeight - 0.5) * 2;
-  }
-
-  function resize() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / Math.max(height, 1);
-    camera.fov = width < 760 ? 61 : 52;
-    camera.updateProjectionMatrix();
-    updateScrollTarget();
-  }
-
-  function animate() {
-    frameId = window.requestAnimationFrame(animate);
-    if (document.visibilityState === "hidden") return;
-
-    const delta = Math.min(clock.getDelta(), 0.08);
-    if (!reduceMotion) uniforms.uTime.value += delta;
-
-    if (reduceMotion) {
-      cameraY = targetY;
-    } else {
-      cameraY += (targetY - cameraY) * (1.0 - Math.exp(-3.8 * delta));
-    }
-
-    camera.position.set(pointerX * 0.48, cameraY - pointerY * 0.22, 14);
-    camera.lookAt(pointerX * 0.16, cameraY - 0.9, 0);
-    sky.position.copy(camera.position);
-    particleUniforms.uCamera.value.copy(camera.position);
-
-    renderer.render(scene, camera);
-  }
-
-  window.addEventListener("scroll", updateScrollTarget, { passive: true });
-  window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") clock.getDelta();
-  });
-
-  resize();
-  cameraY = targetY;
-  animate();
-
-  canvas.dataset.sceneReady = "true";
-
-  window.addEventListener("pagehide", () => {
-    window.cancelAnimationFrame(frameId);
-    window.removeEventListener("scroll", updateScrollTarget);
-    window.removeEventListener("resize", resize);
-    window.removeEventListener("pointermove", onPointerMove);
-    renderer.dispose();
-    geometry.dispose();
-    blossomMaterial.dispose();
-    sky.geometry.dispose();
-    sky.material.dispose();
-  }, { once: true });
+if (!(canvas instanceof HTMLCanvasElement)) {
+  throw new Error('JUN: canvas#Jun_bg was not found.');
 }
 
-initUmeScene();
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
+const dpr = Math.min(devicePixelRatio, isMobile ? 1.25 : 1.75);
+renderer.setPixelRatio(dpr);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+
+const U = { uTime: { value: 0 }, uP: { value: 0 } };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerp = (a, b, t) => a + (b - a) * t;
+const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const sm = (vs, fs, uniforms, opts = {}) =>
+  new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: fs, ...opts });
+
+const DEPTH = 64;
+const FOG_COLOR = new THREE.Color(0xd8e2f6);
+scene.fog = new THREE.Fog(FOG_COLOR, 16, 46);
+
+// §2 SKY: cool blue → warm rose as you scroll down ─────────
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(100, 24, 16),
+  new THREE.ShaderMaterial({
+    uniforms: U, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+    vertexShader: `varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform float uP;varying vec3 vD;void main(){
+      float h=normalize(vD).y*.5+.5;
+      vec3 lo=mix(vec3(.91,.94,1.),vec3(.99,.90,.91),uP);
+      vec3 hi=mix(vec3(.55,.72,.96),vec3(.86,.72,.92),uP);
+      gl_FragColor=vec4(mix(lo,hi,smoothstep(.35,.85,h)),1.);
+    }`,
+  })
+);
+sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+
+scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x8a95c0, 1.6));
+const sun = new THREE.DirectionalLight(0xfff0e0, 2.4); sun.position.set(4, 8, 10); scene.add(sun);
+const rim = new THREE.DirectionalLight(0xb8c8ff, 1.2); rim.position.set(-6, -2, -6); scene.add(rim);
+
+
+// §3 SAKURA: individual GPU-animated falling petals ─────────
+
+const PN = isMobile ? 600 : 1400;
+const SZ = V(60, 36, 60);
+
+const pp = new Float32Array(PN * 3);
+const ps = new Float32Array(PN);
+const ptype = new Float32Array(PN);
+
+// The main particle initialization loop. Each particle is given a random position, a random seed for animation, 
+// and now newly a type (individual petal, full blossom, or two blossoms together).
+for (let i = 0; i < PN; i++) {
+  pp.set([
+    Math.random() * SZ.x,
+    Math.random() * SZ.y,
+    Math.random() * SZ.z
+  ], i * 3);
+
+  ps[i] = Math.random();
+
+  const r = Math.random();
+
+  // 0 = individual petal
+  // 1 = full sakura blossom
+  // 2 = two blossoms together
+  ptype[i] = r < 0.68 ? 0 : r < 0.90 ? 1 : 2;
+}
+const pg = new THREE.BufferGeometry();
+
+pg.setAttribute(
+  'position',
+  new THREE.BufferAttribute(pp, 3)
+);
+
+pg.setAttribute(
+  'aSeed',
+  new THREE.BufferAttribute(ps, 1)
+);
+
+pg.setAttribute(
+  'aType',
+  new THREE.BufferAttribute(ptype, 1)
+);
+
+const PU = {
+  uTime: U.uTime,
+  uCam: { value: camera.position },
+  uSize: { value: SZ },
+  uPx: { value: 1 }
+};
+
+const petals = new THREE.Points(
+  pg,
+  sm(
+    // VERTEX SHADER: falling, drifting, rotating
+    `uniform float uTime,uPx;
+     uniform vec3 uCam,uSize;
+
+     attribute float aSeed;
+     attribute float aType;
+
+     varying float vA,vR,vS,vType;
+
+     void main() {
+       vec3 p = position;
+
+       p.y -= uTime * (.9 + aSeed * .8);
+
+       p.x += uTime * .4
+            + sin(uTime * .8 + aSeed * 40.) * 1.2;
+
+       p.z += cos(uTime * .7 + aSeed * 30.) * 1.2;
+
+       // Wrap particles around the camera.
+       vec3 r = mod(p - uCam, uSize) - .5 * uSize;
+
+       vec3 u = r / uSize + .5;
+
+       vec3 w = uCam + r;
+
+
+       vec4 mv = viewMatrix * vec4(w, 1.);
+
+       gl_Position = projectionMatrix * mv;
+
+       gl_PointSize = clamp(
+         .3 * uPx / -mv.z,
+         1.,
+         60.
+       );
+
+       vA =
+         smoothstep(0., .12, u.y)
+         * (1. - smoothstep(.88, 1., u.y))
+         * (1. - smoothstep(
+             .38, .5,
+             max(abs(r.x) / uSize.x, abs(r.z) / uSize.z)
+           ))
+         * smoothstep(1., 5., -mv.z);
+
+       vR = aSeed * 6.283 + uTime * (.6 + aSeed);
+       vS = aSeed;
+       vType = aType;
+     }`,
+
+    // FRAGMENT SHADER: ONE individual petal per particle.
+    `varying float vA,vR,vS,vType;
+    // --------------------------------------------------
+    // ELLIPTICAL PETAL
+    // --------------------------------------------------
+    float ellipsePetal(
+        vec2 p,
+        vec2 center,
+        float angle,
+        vec2 radii
+    ) {
+        vec2 d = p - center;
+
+        float c = cos(angle);
+        float s = sin(angle);
+
+        vec2 r = vec2(
+            c * d.x + s * d.y,
+            -s * d.x + c * d.y
+        );
+
+        float dist = length(r / radii);
+
+        return 1.0 - smoothstep(.82, 1.04, dist);
+    }
+
+    // --------------------------------------------------
+    // FIVE-PETAL SAKURA BLOSSOM
+    // --------------------------------------------------
+    float blossom(
+        vec2 p,
+        vec2 origin,
+        float rotation,
+        float scale
+    ) {
+        float mask = 0.0;
+
+        for (int i = 0; i < 5; i++) {
+
+            float a = rotation + float(i) * 1.25663706;
+
+            vec2 dir = vec2(cos(a), sin(a));
+
+            float petal = ellipsePetal(
+                p,
+                origin + dir * (.135 * scale),
+                a,
+                vec2(.22, .105) * scale
+            );
+
+            mask = max(mask, petal);
+        }
+
+        return mask;
+    }
+
+    // --------------------------------------------------
+    // MAIN
+    // --------------------------------------------------
+    void main() {
+
+        vec2 c = gl_PointCoord - .5;
+
+        // Rotate the whole falling object.
+        float s = sin(vR);
+        float k = cos(vR);
+
+        vec2 q = vec2(
+            k * c.x - s * c.y,
+            s * c.x + k * c.y
+        );
+
+        float mask = 0.0;
+        float stamen = 0.0;
+
+        // TYPE 0: ONE INDIVIDUAL PETAL
+        if (vType < .5) {
+
+            mask = ellipsePetal(
+                q,
+                vec2(0.0),
+                1.5707963,
+                vec2(.42, .267)
+            );
+        }
+
+        // TYPE 1: ONE COMPLETE SAKURA
+        else if (vType < 1.5) {
+
+            mask = blossom(
+                q,
+                vec2(0.0),
+                0.0,
+                1.0
+            );
+
+            stamen = 1.0 - smoothstep(
+                .025,
+                .05,
+                length(q)
+            );
+        }
+
+        // TYPE 2: TWO SMALL SAKURA BLOSSOMS
+        else {
+
+            float flowerA = blossom(
+                q,
+                vec2(-.17, -.015),
+                -.25,
+                .56
+            );
+
+            float flowerB = blossom(
+                q,
+                vec2(.17, .015),
+                .25,
+                .56
+            );
+
+            mask = max(flowerA, flowerB);
+
+            float centreA = 1.0 - smoothstep(
+                .014,
+                .032,
+                length(q - vec2(-.17, -.015))
+            );
+
+            float centreB = 1.0 - smoothstep(
+                .014,
+                .032,
+                length(q - vec2(.17, .015))
+            );
+
+            stamen = max(centreA, centreB);
+        }
+
+        float a = mask * vA;
+
+        if (a < .02) discard;
+
+        // --------------------------------------------------
+        // COLOUR VARIATION
+        // --------------------------------------------------
+
+        vec3 col = mix(
+            vec3(1.0, .74, .84),
+            vec3(.72, .84, 1.0),
+            vS
+        );
+
+        col = mix(
+            col,
+            vec3(.92, .35, .42),
+            smoothstep(.7, 1.0, vS)
+        );
+
+        col = mix(
+            col,
+            vec3(.96, .5, .7),
+            (1.0 - smoothstep(0.0, .4, length(q))) * .4
+        );
+
+        // Golden centres only on complete blossoms.
+        col = mix(
+            col,
+            vec3(1.0, .88, .45),
+            stamen * .9
+        );
+
+            gl_FragColor = vec4(col, a);
+}`,
+
+    // Shader uniforms
+    PU,
+
+    // Material options
+    {
+      transparent: true,
+      depthWrite: false
+    }
+  )
+);
+
+petals.frustumCulled = false;
+petals.renderOrder = 2;
+
+scene.add(petals);
+
+// §7 SCROLL → CAMERA TARGET ───────────────────────────────
+let tY = 0, camY = 0, mx = 0, my = 0;
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? Math.min(Math.max(scrollY / max, 0), 1) : 0;
+  tY = -p * DEPTH; U.uP.value = p;
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('pointermove', e => {
+  mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
+}, { passive: true });
+
+// §8 LOOP + RESIZE ─────────────────────────────────────────
+// §8 LOOP + RESIZE ─────────────────────────────────────────
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), .1);
+
+  // Advance GPU animation time.
+  U.uTime.value += dt * (calm ? .2 : 1);
+
+  // Smooth camera descent.
+  camY = calm
+    ? tY
+    : lerp(camY, tY, 1 - Math.exp(-4 * dt));
+
+  camera.position.set(
+    mx * 1.6,
+    camY - my * .8,
+    12
+  );
+
+  camera.lookAt(
+    mx * .6,
+    camY - 1.2,
+    0
+  );
+
+  // Keep the sky centred around the camera.
+  sky.position.copy(camera.position);
+
+  // GPU handles all petal movement.
+  // No R.forEach(), L.forEach() or mesh updates.
+
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = innerWidth < 768 ? 62 : 50;
+  camera.updateProjectionMatrix();
+
+  PU.uPx.value =
+    innerHeight * dpr /
+    (2 * Math.tan(camera.fov * Math.PI / 360));
+
+  onScroll();
+}
+
+addEventListener('resize', resize);
+
+resize();
+onScroll();
+
+camY = tY;
+animate();
