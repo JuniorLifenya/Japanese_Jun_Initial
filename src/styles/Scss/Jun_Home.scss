@@ -44,23 +44,30 @@ canvas#Jun_bg {
   pointer-events: none;
 }
 
-main, footer { position: relative; z-index: 1; }
+main {
+  padding-top: 110px; // Desktop header height
+
+  @include below('md') {
+    padding-top: 64px; // Mobile header height
+  }
+}
+
+footer { position: relative; z-index: 1; }
 
 // =====================
 // HEADER
 // =====================
 header {
   position: fixed; top: 0; left: 0; width: 100%;
-  z-index: 9999; height: 110px;
+  z-index: 9999; height: 115px;
   display: flex; justify-content: space-between; align-items: center;
   padding: 0 5%;
   justify-content: space-between; align-items: center;
   box-shadow: 10px 10px 4px rgba($ink, 0.15);
   border-radius: 0 0 8px 8px;
   animation: fallin 0.7s ease-in forwards;
-  backdrop-filter: blur(8px);
-  background: rgba(0, 116, 232, 0.256);
-
+  backdrop-filter: blur(2px);
+  // background: rgba(0, 116, 232, 0.256);
   @include below('md') {
     height: 64px;
     background: $washi;
@@ -166,8 +173,7 @@ $site-width: 1180px;
   position: relative;
   z-index: 1;
   background: $blush;
-  color: $ink;
-  padding: 110px 7vw 60px;   // 90px header + ~20px breathing room
+  padding: 10px 7vw 60px;   // 90px header + ~20px breathing room
   box-shadow: 10px 10px 4px rgba($ink, 0.15);
   border-radius: 0 0 8px 8px;
 }
@@ -188,7 +194,7 @@ $site-width: 1180px;
   h1 {
     font-size: clamp(4rem, 9vw, 7rem);
     font-weight: 900;
-    line-height: .9;
+    line-height: 1.1;
   }
 
   h2 {
@@ -278,7 +284,7 @@ $site-width: 1180px;
     width: 90%;
     grid-template-columns: 1fr;
     min-height: auto;
-    padding: 100px 0 45px;
+    padding: 60px 0 45px;
     gap: 28px;
   }
 
