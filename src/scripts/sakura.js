@@ -28,21 +28,67 @@ const DEPTH = 64;
 const FOG_COLOR = new THREE.Color(0xd8e2f6);
 scene.fog = new THREE.Fog(FOG_COLOR, 16, 46);
 
-// §2 SKY: cool blue → warm rose as you scroll down ─────────
+
+// Helper if you want to keep scene.fog synced with scroll progress p in [0, 1]
+function updateFogForScroll(p) {
+  const t1 = THREE.MathUtils.smoothstep(p, 0.0, 0.5);
+  const t2 = THREE.MathUtils.smoothstep(p, 0.5, 1.0);
+
+  const whiteLo = new THREE.Color(0.99, 0.99, 1.0);
+  const blueLo  = new THREE.Color(0.76, 0.86, 0.98);
+  const roseLo  = new THREE.Color(0.99, 0.88, 0.90);
+
+  FOG_COLOR.copy(whiteLo).lerp(blueLo, t1).lerp(roseLo, t2);
+}
+
+// §2 SKY: white → blue → warm rose as you scroll down ──────
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(100, 24, 16),
   new THREE.ShaderMaterial({
-    uniforms: U, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    vertexShader: `varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform float uP;varying vec3 vD;void main(){
-      float h=normalize(vD).y*.5+.5;
-      vec3 lo=mix(vec3(.91,.94,1.),vec3(.99,.90,.91),uP);
-      vec3 hi=mix(vec3(.55,.72,.96),vec3(.86,.72,.92),uP);
-      gl_FragColor=vec4(mix(lo,hi,smoothstep(.35,.85,h)),1.);
-    }`,
+    uniforms: U,
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+    vertexShader: `
+      varying vec3 vD;
+      void main() {
+        vD = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }
+    `,
+    fragmentShader: `
+      uniform float uP;
+      varying vec3 vD;
+      void main() {
+        float h = normalize(vD).y * 0.5 + 0.5;
+
+        // Stage 1: 0.0 -> 0.5 (White -> Blue)
+        float t1 = smoothstep(0.0, 0.5, uP);
+        // Stage 2: 0.5 -> 1.0 (Blue -> Warm Rose)
+        float t2 = smoothstep(0.5, 1.0, uP);
+
+        vec3 whiteLo = vec3(0.99, 0.99, 1.00);
+        vec3 whiteHi = vec3(0.93, 0.96, 1.00);
+
+        vec3 blueLo  = vec3(0.76, 0.86, 0.98);
+        vec3 blueHi  = vec3(0.45, 0.66, 0.95);
+
+        vec3 roseLo  = vec3(0.99, 0.88, 0.90);
+        vec3 roseHi  = vec3(0.86, 0.68, 0.88);
+
+        vec3 lo = mix(mix(whiteLo, blueLo, t1), roseLo, t2);
+        vec3 hi = mix(mix(whiteHi, blueHi, t1), roseHi, t2);
+
+        gl_FragColor = vec4(mix(lo, hi, smoothstep(0.35, 0.85, h)), 1.0);
+      }
+    `,
   })
 );
-sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+sky.renderOrder = -10;
+sky.frustumCulled = false;
+scene.add(sky);
+
 
 scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x8a95c0, 1.6));
 const sun = new THREE.DirectionalLight(0xfff0e0, 2.4); sun.position.set(4, 8, 10); scene.add(sun);

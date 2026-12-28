@@ -4,267 +4,296 @@ import "../styles/Scss/Jun_Home.scss";
 
 const events = [
   {
-    dateNo: "17. januar", dateJa: "1月17日",
-    titleNo: "Språkkafé", titleJa: "語学カフェ",
-    bodyNo: "Øv på japansk og norsk i en uformell setting. Åpent for alle nivåer.",
-    bodyJa: "カジュアルな雰囲気で日本語とノルウェー語を練習しましょう。どなたでも参加できます。",
+    dateNo: "17. januar 2027",
+    dateJa: "2027年1月17日",
+    titleNo: "Språkkafé",
+    titleJa: "語学カフェ",
+    bodyNo: "Øv på japansk og norsk i en uformell setting. Alle språknivåer er velkomne.",
+    bodyJa: "カジュアルな雰囲気で日本語とノルウェー語を練習しましょう。レベルを問わず、どなたでも歓迎します。",
   },
   {
-    dateNo: "31. januar", dateJa: "1月31日",
-    titleNo: "Kulturarrangement", titleJa: "文化交流イベント",
-    bodyNo: "Feir japansk kultur med mat, musikk og tradisjoner sammen med oss.",
-    bodyJa: "日本文化を一緒に楽しみましょう。食べ物、音楽、伝統など。",
+    dateNo: "31. januar 2027",
+    dateJa: "2027年1月31日",
+    titleNo: "Kulturarrangement",
+    titleJa: "文化交流イベント",
+    bodyNo: "Opplev japansk kultur sammen med oss gjennom mat, musikk og tradisjoner.",
+    bodyJa: "食べ物、音楽、伝統などを通して、日本文化を一緒に楽しみましょう。",
   },
 ];
 ---
 
 <Layout
-  title="JUN | Norsk-japansk forening"
-  description="JUN er en norsk-japansk forening som samler mennesker gjennom språk, kultur og fellesskap."
+  title="JUN | Japan Ung Norge"
+  description="JUN – Japan-Norge Barne- og Ungdomsforening. Et fellesskap på tvers av språk, kultur og generasjoner."
 >
-
   <canvas id="Jun_bg" aria-hidden="true"></canvas>
 
-  <header>
-    <a class="logo-link" href="/">
-      <span class="seal seal--small" aria-hidden="true">J</span>
+  <header class="site-header">
+    <a class="logo-link" href="#hero" aria-label="JUN – Japan Ung Norge">
+      <span class="brand-mark" aria-hidden="true">J</span>
       <span class="brand-text">
-        <h1 data-no="JUN" data-ja="JUN">JUN</h1>
-        <span class="subtitle" data-no="Norsk-japansk forening" data-ja="日本・ノルウェー友好協会">
-          Norsk-japansk forening
-        </span>
+        <strong>JUN</strong>
+        <span data-no="Japan Ung Norge" data-ja="日本・ノルウェー">Japan Ung Norge</span>
       </span>
     </a>
-    <nav class="navi1" aria-label="Sections">
+
+    <nav class="navi1" id="primary-nav" aria-label="Hovedmeny">
       <ul>
-        <li><a href="#om" data-no="Om oss" data-ja="JUNについて">Om oss</a></li>
+        <li><a href="#om" data-no="Om JUN" data-ja="JUNについて">Om JUN</a></li>
         <li><a href="#aktiviteter" data-no="Aktiviteter" data-ja="活動">Aktiviteter</a></li>
-        <li><a href="#bli-med" data-no="Bli med" data-ja="参加する">Bli med</a></li>
-        <li><a href="#stott" data-no="Støtt" data-ja="支援">Støtt</a></li>
-        <li><a href="#kontakt" data-no="Kontakt" data-ja="お問い合わせ">Kontakt</a></li>  <!-- Change later to include social media links instead of contact form -->
+        <li><a href="#member" data-no="Bli medlem" data-ja="入会する">Bli medlem</a></li>
+        <li><a href="#volunteer" data-no="Bli frivillig" data-ja="ボランティア">Bli frivillig</a></li>
+        <li><a href="#stott" data-no="Støtt oss" data-ja="支援する">Støtt oss</a></li>
+        <li><a href="#samarbeid" data-no="Samarbeid" data-ja="協力・連携">Samarbeid</a></li>
+        <li><a href="#kontakt" data-no="Kontakt" data-ja="お問い合わせ">Kontakt</a></li>
       </ul>
     </nav>
-    <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Språk / 言語">日本語</button>
+
+    <div class="header-actions">
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Bytt språk">日本語</button>
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-controls="primary-nav"
+        aria-expanded="false"
+        aria-label="Åpne meny"
+      >
+        <span></span><span></span>
+      </button>
+    </div>
   </header>
 
   <main>
-
-    <section class="intro-floor" id="hero">
-
-    <div class="intro-grid">
-
-      <div class="intro-copy">
-        <span class="section-index">JUN / NO - JP</span>
-
-        <h1>JUN</h1>
-
-        <h2 data-no="Japan Ung Norge"
-            data-ja="日本・ノルウェー">
-          Japan Ung Norge
-        </h2>
-
-        <div class="accent-rule"></div>
-
-        <h3 data-no="Sammen om nye generasjoner."
-            data-ja="次の世代を、共に育む。">
-          Sammen om nye generasjoner.
-        </h3>
-
-        <p data-no="En møteplass for språk, kultur og fellesskap mellom Norge og Japan."
-          data-ja="ノルウェーと日本をつなぐ、言語・文化・交流の場。">
-          En møteplass for språk, kultur og fellesskap mellom Norge og Japan.
-        </p>
-
-        <div class="intro-actions">
-          <a href="#aktiviteter" class="cta">Se aktiviteter</a>
-          <a href="#bli-med" class="cta">Bli med →</a>
+    <!-- HERO -->
+    <section class="intro-floor1" id="hero" aria-labelledby="hero-title">
+      <div class="intro-grid">
+        <div class="intro-copy">
+          <span class="section-index">JUN / NO — JP</span>
+          <p class="intro-org" data-no="Japan Ung Norge" data-ja="日本・ノルウェー">Japan Ung Norge</p>
+          <h1 id="hero-title">JUN</h1>
+          <div class="accent-rule" aria-hidden="true"></div>
+          <h2
+            data-no="Sammen om nye generasjoner."
+            data-ja="次の世代を、共に育む。"
+          >Sammen om nye generasjoner.</h2>
+          <p
+            class="intro-lead"
+            data-no="Japan-Norge Barne- og Ungdomsforening – et fellesskap på tvers av språk, kultur og generasjoner."
+            data-ja="日本とノルウェーをつなぐ、子どもと若者のための文化・交流コミュニティ。言語や世代を越えてつながります。"
+          >Japan-Norge Barne- og Ungdomsforening – et fellesskap på tvers av språk, kultur og generasjoner.</p>
+          <div class="intro-actions">
+            <a href="#aktiviteter" class="cta" data-no="Se aktiviteter" data-ja="活動を見る">Se aktiviteter</a>
+            <a href="#member" class="cta cta--outline" data-no="Bli medlem" data-ja="入会する">Bli medlem</a>
+          </div>
         </div>
-      </div>
 
-      <div class="intro-visual">
-        <img src="/Pictures/jun-community.jpg"
-            alt="JUN community gathering"/>
-        <div class="visual-caption">NORWAY / JAPAN</div>
+        <figure class="intro-visual">
+          <img src="/Pictures/First_Version_cite.png" alt="Illustrasjon av fellesskap og kulturutveksling mellom Norge og Japan" />
+          <figcaption class="visual-caption" data-no="JUN · Norge og Japan" data-ja="JUN · ノルウェーと日本">JUN · Norge og Japan</figcaption>
+        </figure>
       </div>
+    </section>
 
-      </div>
-
+    <!-- OM JUN -->
+    <section class="intro-floor2" aria-labelledby="about-title">
       <div class="about-row" id="om">
-
         <div class="about-copy">
-          <span class="section-index">01 / ABOUT US</span>
-          <h2>Om oss <span>|</span> JUNについて</h2>
-
-          <p>
-            En selvstendig, ideell medlemsforening for barn,
-            unge og familier.
-          </p>
-
+          <span class="section-index">01 / OM JUN</span>
+          <h2 id="about-title" data-no="Et fellesskap på tvers" data-ja="文化と世代を越えたつながり">Et fellesskap på tvers</h2>
+          <p
+            data-no="JUN er en ideell barne- og ungdomsforening som ønsker å skape møteplasser for barn, unge og familier med interesse for Japan og Norge."
+            data-ja="JUNは、日本とノルウェーに関心を持つ子ども、若者、家族のための非営利団体です。交流と出会いの場をつくります。"
+          >JUN er en ideell barne- og ungdomsforening som ønsker å skape møteplasser for barn, unge og familier med interesse for Japan og Norge.</p>
           <ul class="about-points">
-            <li>Møteplass mellom norske og japanske miljøer.</li>
-            <li>Språk, kultur og aktiviteter.</li>
-            <li>Fellesskap for medlemmer og familier.</li>
+            <li data-no="Møteplass mellom norske og japanske miljøer." data-ja="ノルウェーと日本の人々が出会う場。">Møteplass mellom norske og japanske miljøer.</li>
+            <li data-no="Språk, kultur og aktiviteter for flere generasjoner." data-ja="世代を越えて楽しむ言語・文化・活動。">Språk, kultur og aktiviteter for flere generasjoner.</li>
+            <li data-no="Et inkluderende fellesskap for barn, ungdom og familier." data-ja="子ども、若者、家族のための温かなコミュニティ。">Et inkluderende fellesskap for barn, ungdom og familier.</li>
           </ul>
         </div>
 
         <div class="about-images">
-          <img src="/Pictures/jun-about-2.jpg" alt="JUN activity"/>
-          <img src="/Pictures/jun-about-1.jpg" alt="JUN community"/>
+          <img src="/Pictures/jun-about-2.jpg" alt="Aktivitet i fellesskap" loading="lazy" />
+          <img src="/Pictures/jun-about-1.jpg" alt="Kulturmøte mellom Norge og Japan" loading="lazy" />
         </div>
-
       </div>
     </section>
 
-    <!-- Station 2: Aktiviteter -->
-    <section class="station" id="aktiviteter">
-      <div class="card2 reveal">
-        <h2 data-no="Aktiviteter" data-ja="活動">Aktiviteter</h2>
-        <p class="lead"
-           data-no="Kommende arrangementer."
-           data-ja="今後の予定。">
-          Kommende arrangementer.
-        </p>
+    <!-- AKTIVITETER -->
+    <section class="station station--events" id="aktiviteter" aria-labelledby="events-title">
+      <div class="section-shell reveal">
+        <div class="section-heading">
+          <span class="section-index">02 / JUN AKTUELT</span>
+          <h2 id="events-title" data-no="Aktiviteter" data-ja="活動">Aktiviteter</h2>
+          <p class="lead" data-no="Møtes, lære og oppleve sammen." data-ja="一緒に集い、学び、体験しましょう。">Møtes, lære og oppleve sammen.</p>
+        </div>
+
         <div class="events">
-          {events.map((e) => (
+          {events.map((event) => (
             <article class="event-card">
-              <span class="event-date" data-no={e.dateNo} data-ja={e.dateJa}>{e.dateNo}</span>
-              <h3 data-no={e.titleNo} data-ja={e.titleJa}>{e.titleNo}</h3>
-              <p data-no={e.bodyNo} data-ja={e.bodyJa}>{e.bodyNo}</p>
+              <span class="event-date" data-no={event.dateNo} data-ja={event.dateJa}>{event.dateNo}</span>
+              <h3 data-no={event.titleNo} data-ja={event.titleJa}>{event.titleNo}</h3>
+              <p data-no={event.bodyNo} data-ja={event.bodyJa}>{event.bodyNo}</p>
             </article>
-          //   {
-          //   dateNo: "17. januar 2027",
-          //   dateJa: "2027年1月17日",
-          //   titleNo: "Språkkafé",
-          //   titleJa: "語学カフェ",
-          //   image: "/Pictures/jun-language.jpg",
-          //   bodyNo: "...",
-          //   bodyJa: "...",
-          // } Suppose to be here ????
-            
           ))}
-          
         </div>
-        <small
-          data-no="Følg oss på sosiale medier for oppdaterte tidspunkt og lokaler."
-          data-ja="最新の日程・会場はSNSでお知らせします。">
-          Følg oss på sosiale medier for oppdaterte tidspunkt og lokaler.
-        </small>
+        <p class="section-footnote" data-no="Praktisk informasjon om tidspunkt og sted blir bekreftet før arrangementene." data-ja="開催時間や場所などの詳細は、イベント前に改めてお知らせします。">Praktisk informasjon om tidspunkt og sted blir bekreftet før arrangementene.</p>
       </div>
     </section>
 
-    <!-- Station 3: Bli med -->
-    <section class="station" id="bli-med">
-      <div class="card2 reveal">
-        <h2 data-no="Bli med" data-ja="参加する">Bli med</h2>
-        <p class="lead"
-           data-no="To måter å bidra på."
-           data-ja="参加方法は二つ。">
-          To måter å bidra på.
-        </p>
-        <div class="actions">
-          <div class="action-card">
-            <h3 data-no="Bli medlem" data-ja="会員になる">Bli medlem</h3>
-            <p
-              data-no="Bli en del av fellesskapet og få tilgang til alle aktiviteter."
-              data-ja="仲間になり、すべての活動に参加しましょう。">
-              Bli en del av fellesskapet og få tilgang til alle aktiviteter.
-            </p>
-            <a class="cta" href="mailto:post@jun.no?subject=Medlemskap"
-               data-no="Meld deg inn" data-ja="入会する">Meld deg inn</a>
-          </div>
-          <div class="action-card">
-            <h3 data-no="Bli frivillig" data-ja="ボランティアになる">Bli frivillig</h3>
-            <p
-              data-no="Hjelp oss å arrangere aktiviteter — store og små."
-              data-ja="イベントの運営を一緒に手伝ってください。">
-              Hjelp oss å arrangere aktiviteter — store og små.
-            </p>
-            <a class="cta cta--blue" href="mailto:post@jun.no?subject=Frivillig"
-               data-no="Meld interesse" data-ja="興味がある">Meld interesse</a>
-          </div>
+    <!-- BLI MEDLEM -->
+    <section class="station" id="member" aria-labelledby="member-title">
+      <article class="info-panel reveal">
+        <span class="section-index">03 / MEDLEMSKAP</span>
+        <h2 id="member-title" data-no="Bli medlem" data-ja="会員になる">Bli medlem</h2>
+        <p class="lead" data-no="Finn din plass i fellesskapet." data-ja="コミュニティの中に、あなたの居場所を見つけてください。">Finn din plass i fellesskapet.</p>
+        <p data-no="Vi ønsker barn, ungdom og familier med interesse for Japan og Norge velkommen til JUN." data-ja="日本とノルウェーに関心のある子ども、若者、ご家族をJUNは歓迎します。">Vi ønsker barn, ungdom og familier med interesse for Japan og Norge velkommen til JUN.</p>
+        <div class="notice" role="note">
+          <p data-no="Informasjon om medlemskap og påmelding blir tilgjengelig når ordningen er klar." data-ja="入会方法と申し込みに関する情報は、準備が整い次第お知らせします。">Informasjon om medlemskap og påmelding blir tilgjengelig når ordningen er klar.</p>
         </div>
-      </div>
+        <p class="draft-note" data-no="Dette er et designutkast. Praktisk informasjon blir bekreftet før publisering." data-ja="これはデザイン案です。詳しい情報は公開前に確定します。">Dette er et designutkast. Praktisk informasjon blir bekreftet før publisering.</p>
+        <a href="#hero" class="text-link" data-no="Til forsiden" data-ja="トップページへ戻る">Til forsiden</a>
+      </article>
     </section>
 
-    <!-- Station 4: Støtt oss -->
-    <section class="station" id="stott">
-      <div class="card reveal">
-        <div class="seal" aria-hidden="true">援</div>
-        <h2 data-no="Støtt oss" data-ja="支援する">Støtt oss</h2>
-        <ul class="bullets">
-          <li data-no="Gaver og økonomisk støtte hjelper oss å arrangere flere aktiviteter."
-              data-ja="寄付やご支援は、より多くの活動を実現する力になります。">
-            Gaver og økonomisk støtte hjelper oss å arrangere flere aktiviteter.
-          </li>
-          <li data-no="Bedriftssamarbeid og sponsing er hjertelig velkommen."
-              data-ja="企業との連携・スポンサーも歓迎します。">
-            Bedriftssamarbeid og sponsing er hjertelig velkommen.
-          </li>
-        </ul>
-        <a class="cta" href="mailto:post@jun.no?subject=Støtte"
-           data-no="Kontakt oss om støtte" data-ja="支援について問い合わせる">
-          Kontakt oss om støtte
-        </a>
-        <small
-          data-no="Vi kan også samarbeide med bedrifter om arrangementer og synlighet."
-          data-ja="イベントや広報面での企業連携もご相談ください。">
-          Vi kan også samarbeide med bedrifter om arrangementer og synlighet.
-        </small>
-      </div>
+    <!-- BLI FRIVILLIG -->
+    <section class="station" id="volunteer" aria-labelledby="volunteer-title">
+      <article class="info-panel reveal">
+        <span class="section-index">04 / FRIVILLIGHET</span>
+        <h2 id="volunteer-title" data-no="Bli frivillig" data-ja="ボランティア">Bli frivillig</h2>
+        <p class="lead" data-no="Bidra til et levende fellesskap." data-ja="一緒にコミュニティを育てませんか。">Bidra til et levende fellesskap.</p>
+        <p data-no="Har du lyst til å bidra med ideer, praktisk hjelp eller gjennomføring av aktiviteter? JUN ønsker å komme i kontakt med mennesker som vil være med og skape møteplasser mellom Norge og Japan." data-ja="アイデアの提案、準備のお手伝い、イベント運営などに興味はありますか。ノルウェーと日本をつなぐ場づくりに参加してくださる方を歓迎します。">Har du lyst til å bidra med ideer, praktisk hjelp eller gjennomføring av aktiviteter? JUN ønsker å komme i kontakt med mennesker som vil være med og skape møteplasser mellom Norge og Japan.</p>
+        <div class="notice" role="note">
+          <p data-no="Ta kontakt dersom du vil vite mer om hvordan du kan bidra. Informasjon om konkrete oppgaver publiseres når den er klar." data-ja="参加方法や具体的な活動内容については、お問い合わせください。詳細は決まり次第お知らせします。">Ta kontakt dersom du vil vite mer om hvordan du kan bidra. Informasjon om konkrete oppgaver publiseres når den er klar.</p>
+        </div>
+        <a class="cta" href="mailto:post@jun.no?subject=Frivillig%20i%20JUN" data-no="Ta kontakt" data-ja="お問い合わせ">Ta kontakt</a>
+      </article>
     </section>
 
-    <!-- Station 5: Kontakt -->
-    <section class="station" id="kontakt">
-      <div class="card reveal">
-        <h2 data-no="Kontakt" data-ja="お問い合わせ">Kontakt</h2>
-        <ul class="bullets">
-          <li><a href="mailto:post@jun.no">post@jun.no</a></li>
-          <li><a href="#" data-no="Instagram" data-ja="Instagram">Instagram</a></li>
-          <li><a href="#" data-no="Facebook" data-ja="Facebook">Facebook</a></li>
-        </ul>
-        <small
-          data-no="Vi svarer så raskt vi kan."
-          data-ja="できるだけ早くお返事します。">
-          Vi svarer så raskt vi kan.
-        </small>
-      </div>
+    <!-- STØTT OSS -->
+    <section class="station" id="stott" aria-labelledby="support-title">
+      <article class="info-panel reveal">
+        <span class="section-index">05 / STØTTE</span>
+        <h2 id="support-title" data-no="Støtt oss" data-ja="JUNを応援する">Støtt oss</h2>
+        <p class="lead" data-no="Hjelp oss å skape flere møteplasser." data-ja="交流の場を広げるために、ご支援ください。">Hjelp oss å skape flere møteplasser.</p>
+        <p data-no="Gaver og økonomisk støtte kan bidra til aktiviteter, arrangementer og møteplasser for barn, ungdom og familier." data-ja="寄付や経済的なご支援は、子ども、若者、家族のための活動やイベントの開催に役立ちます。">Gaver og økonomisk støtte kan bidra til aktiviteter, arrangementer og møteplasser for barn, ungdom og familier.</p>
+        <div class="notice" role="note">
+          <p data-no="Informasjon om hvordan du kan gi støtte blir publisert når ordningen er avklart." data-ja="ご支援の方法については、詳細が決まり次第ご案内します。">Informasjon om hvordan du kan gi støtte blir publisert når ordningen er avklart.</p>
+        </div>
+        <a class="text-link" href="#kontakt" data-no="Kontakt oss om støtte" data-ja="支援について問い合わせる">Kontakt oss om støtte</a>
+      </article>
     </section>
 
+    <!-- SAMARBEID -->
+    <section class="station" id="samarbeid" aria-labelledby="partner-title">
+      <article class="info-panel reveal">
+        <span class="section-index">06 / SAMARBEID</span>
+        <h2 id="partner-title" data-no="Samarbeid" data-ja="協力・連携">Samarbeid</h2>
+        <p class="lead" data-no="Sammen kan vi skape mer." data-ja="協力することで、できることが広がります。">Sammen kan vi skape mer.</p>
+        <p data-no="JUN ønsker dialog med organisasjoner, institusjoner og bedrifter som vil bidra til kulturutveksling og aktiviteter mellom Norge og Japan." data-ja="JUNは、ノルウェーと日本の文化交流や活動を応援してくださる団体、機関、企業との連携を歓迎します。">JUN ønsker dialog med organisasjoner, institusjoner og bedrifter som vil bidra til kulturutveksling og aktiviteter mellom Norge og Japan.</p>
+        <div class="notice" role="note">
+          <p data-no="Ta kontakt for å diskutere muligheter for samarbeid, arrangementer eller støtte." data-ja="イベントやご支援を含む連携の可能性について、ぜひお問い合わせください。">Ta kontakt for å diskutere muligheter for samarbeid, arrangementer eller støtte.</p>
+        </div>
+        <a class="cta cta--blue" href="mailto:post@jun.no?subject=Samarbeid%20med%20JUN" data-no="Snakk med oss" data-ja="お問い合わせ">Snakk med oss</a>
+      </article>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="station station--contact" id="kontakt" aria-labelledby="contact-title">
+      <article class="info-panel reveal">
+        <span class="section-index">07 / KONTAKT</span>
+        <h2 id="contact-title" data-no="Kontakt" data-ja="お問い合わせ">Kontakt</h2>
+        <p class="lead" data-no="Vi vil gjerne høre fra deg." data-ja="お気軽にご連絡ください。">Vi vil gjerne høre fra deg.</p>
+        <p data-no="Har du spørsmål om JUN, aktivitetene våre eller muligheter for å bidra? Ta gjerne kontakt." data-ja="JUNや活動内容、参加方法についてご質問がありましたら、お気軽にお問い合わせください。">Har du spørsmål om JUN, aktivitetene våre eller muligheter for å bidra? Ta gjerne kontakt.</p>
+        <a class="contact-email" href="mailto:post@jun.no">post@jun.no</a>
+        <p class="draft-note" data-no="Lenker til sosiale medier legges inn når foreningens kanaler er klare." data-ja="公式SNSアカウントが準備でき次第、リンクを掲載します。">Lenker til sosiale medier legges inn når foreningens kanaler er klare.</p>
+        <a href="#hero" class="text-link" data-no="Til forsiden" data-ja="トップページへ戻る">Til forsiden</a>
+      </article>
+    </section>
   </main>
 
-  <footer>
-    <span lang="ja">一期一会</span> · JUN
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <strong>JUN</strong>
+      <span data-no="Japan Ung Norge" data-ja="日本・ノルウェー">Japan Ung Norge</span>
+    </div>
+    <p data-no="Japan-Norge Barne- og Ungdomsforening – et fellesskap på tvers av språk, kultur og generasjoner." data-ja="日本とノルウェーをつなぐ、言語・文化・世代を越えたコミュニティ。">Japan-Norge Barne- og Ungdomsforening – et fellesskap på tvers av språk, kultur og generasjoner.</p>
+    <p class="footer-note" data-no="Designutkast · Informasjon om påmelding, medlemskap og kontakt ferdigstilles før lansering." data-ja="デザイン案 · 申し込み、会員制度、お問い合わせの詳細は公開前に整えます。">Designutkast · Informasjon om påmelding, medlemskap og kontakt ferdigstilles før lansering.</p>
   </footer>
-
 </Layout>
 
 <script>
   import "../scripts/sakura.js";
 
-  // Scroll reveal
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("in")),
-    { threshold: 0.25 }
-  );
-  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  // Reveal sections as they enter the viewport.
+  const revealItems = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      }),
+      { threshold: 0.15 }
+    );
+    revealItems.forEach((el) => io.observe(el));
+  } else {
+    revealItems.forEach((el) => el.classList.add("in"));
+  }
 
-  // Bilingual toggle (NO / JA) — content lives in data-no / data-ja attributes.
+  // Mobile navigation.
+  const navToggle = document.getElementById("nav-toggle");
+  const nav = document.getElementById("primary-nav");
+
+  function closeNav() {
+    nav?.classList.remove("is-open");
+    navToggle?.setAttribute("aria-expanded", "false");
+    navToggle?.setAttribute("aria-label", "Åpne meny");
+  }
+
+  navToggle?.addEventListener("click", () => {
+    const open = navToggle.getAttribute("aria-expanded") !== "true";
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? "Lukk meny" : "Åpne meny");
+    nav?.classList.toggle("is-open", open);
+  });
+
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeNav));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeNav();
+  });
+
+  // Norwegian / Japanese language toggle.
   const KEY = "jun-lang";
   const toggle = document.getElementById("lang-toggle");
 
+  function getSavedLanguage() {
+    try {
+      return localStorage.getItem(KEY) === "ja" ? "ja" : "no";
+    } catch {
+      return "no";
+    }
+  }
+
   function applyLang(lang) {
     document.querySelectorAll("[data-no][data-ja]").forEach((el) => {
-      el.textContent = lang === "no" ? el.dataset.no : el.dataset.ja;
+      el.textContent = lang === "no" ? el.dataset.no ?? "" : el.dataset.ja ?? "";
     });
+
     document.documentElement.lang = lang === "no" ? "no" : "ja";
     if (toggle) toggle.textContent = lang === "no" ? "日本語" : "NO";
-    localStorage.setItem(KEY, lang);
+
+    try {
+      localStorage.setItem(KEY, lang);
+    } catch {
+      // Language still changes for this page view when storage is unavailable.
+    }
   }
 
   toggle?.addEventListener("click", () => {
-    const cur = localStorage.getItem(KEY) || "no";
-    applyLang(cur === "no" ? "ja" : "no");
+    applyLang(getSavedLanguage() === "no" ? "ja" : "no");
   });
 
-  applyLang(localStorage.getItem(KEY) || "no");
+  applyLang(getSavedLanguage());
 </script>
